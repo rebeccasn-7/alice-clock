@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- 讓手機也能用正確的寬度顯示網頁 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>愛麗絲的懷錶時鐘</title>
+
+    <!-- 從 Google Fonts 載入圓圓胖胖的字型 Baloo 2（沒網路時會自動改用電腦裡的字型） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- 所有的樣式都寫在 style.css -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!--
+        網頁是一層一層疊起來的（像剪紙一張一張疊），由下往上是：
+        0. #night       遊戲時的深藍夜空和剪紙山丘
+        1. #scene       結局才出現的仙境（時鐘後面那一層）
+        2. #bunny-layer 在牌底下跳來跳去的小白兔
+        3. #table       菱形撲克牌
+        4. #clock-wrap  正中間的懷錶時鐘
+        5. #overlay     結局時蓋在時鐘前面的角色和道具
+        6. #smoke       結局的魔術煙霧
+    -->
+
+    <!-- 0. 夜空：一層層剪紙山丘，越前面越亮 -->
+    <div id="night" aria-hidden="true">
+        <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+            <!-- 每一層山丘下面都有影子，看起來像紙疊起來 -->
+            <filter id="hill-shadow" x="-5%" y="-20%" width="110%" height="140%">
+                <feDropShadow dx="0" dy="-6" stdDeviation="8" flood-color="#05080F" flood-opacity="0.6" />
+            </filter>
+            <g fill="#F2B544">
+                <circle cx="200" cy="120" r="5" /><circle cx="1350" cy="200" r="6" /><circle cx="900" cy="80" r="4" />
+                <circle cx="560" cy="260" r="4" /><circle cx="1150" cy="330" r="3" /><circle cx="90" cy="380" r="3" />
+            </g>
+            <g filter="url(#hill-shadow)">
+                <path d="M0 620 Q300 520 600 610 T1200 600 T1600 560 V1000 H0 Z" fill="#1B2642" />
+                <path d="M0 720 Q350 640 700 720 T1400 700 T1600 690 V1000 H0 Z" fill="#1F2D4C" />
+                <path d="M0 830 Q400 760 800 830 T1600 800 V1000 H0 Z" fill="#243455" />
+                <path d="M0 920 Q300 870 650 920 T1300 900 T1600 910 V1000 H0 Z" fill="#293C5F" />
+            </g>
+        </svg>
+    </div>
+
+    <!-- 1. 仙境：一開始是透明的，全部牌消失後才浮現（內容由 finale.js 畫出來） -->
+    <div id="scene" aria-hidden="true"></div>
+
+    <!-- 2. 小白兔（牠的樣子由 bunny.js 畫出來） -->
+    <div id="bunny-layer" aria-hidden="true">
+        <div id="bunny"></div>
+    </div>
+
+    <!-- 3. 撲克牌桌：牌由 cards.js 自動排好 -->
+    <div id="table"></div>
+
+    <!-- 4. 懷錶時鐘 -->
+    <div id="clock-wrap">
+        <!-- 懷錶上方的吊環和旋鈕，純裝飾 -->
+        <div class="watch-bow"></div>
+        <div class="watch-crown"></div>
+
+        <!-- role="img" + aria-label：讓螢幕報讀軟體知道這是一個時鐘 -->
+        <div id="clock" role="img" aria-label="時鐘">
+            <!-- 刻度（點點和線）會由 clock.js 放進 #dial -->
+            <div id="dial"></div>
+
+            <p class="face-word">Wonderland</p>
+
+            <!-- 三根指針 -->
+            <div id="hour-hand" class="hand"></div>
+            <div id="minute-hand" class="hand"></div>
+            <div id="second-hand" class="hand"></div>
+
+            <!-- 正中間固定指針的小圓釘 -->
+            <div class="pin"></div>
+        </div>
+
+        <!-- 「Again」按鈕（再玩一次）：放在時鐘上，結局畫面彈完才出現（finale.js） -->
+        <button id="replay" class="replay-btn" type="button">Again</button>
+    </div>
+
+    <!-- 5. 結局時站在時鐘前面的角色（內容由 finale.js 畫出來） -->
+    <div id="overlay" aria-hidden="true"></div>
+
+    <!-- 6. 魔術煙霧 -->
+    <div id="smoke" aria-hidden="true"></div>
+
+    <!-- 給螢幕報讀軟體的文字（畫面上看不到），例如「配對成功」 -->
+    <p id="announcer" class="visually-hidden" aria-live="polite"></p>
+
+    <!--
+        JavaScript 檔案：順序很重要！
+        後面的檔案會用到前面檔案寫好的東西，所以角色要最先載入，main.js 最後。
+    -->
+    <script src="js/characters-paper.js"></script>   <!-- 剪紙角色 -->
+    <script src="js/scene-paper.js"></script>        <!-- 畫結局用的小工具 -->
+    <script src="js/finale-layouts.js"></script>     <!-- 結局的道具和角色排法 -->
+    <script src="js/finale-popup.js"></script>       <!-- 結局版型 J（立體繪本） -->
+    <script src="js/clock.js"></script>
+    <script src="js/cards.js"></script>
+    <script src="js/bunny.js"></script>
+    <script src="js/finale.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

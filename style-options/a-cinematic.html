@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>風格 A：電影奇幻</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* 風格 A：電影奇幻 —— 夜晚的魔法森林、從樹梢灑下的光束、黃銅懷錶、金邊黑曜石牌 */
+body { font-family: "Cinzel", serif; background: #07081A; }
+
+#backdrop {
+    background:
+        radial-gradient(ellipse at 50% 45%, #2B4373 0%, #151C40 45%, #06071A 100%);
+}
+/* 從左上角斜斜灑下來的光束 */
+#backdrop::before {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-conic-gradient(from 145deg at 18% -15%,
+        rgba(255, 214, 150, 0.26) 0deg 3deg, transparent 3deg 9deg);
+    -webkit-mask: linear-gradient(160deg, #000 10%, transparent 75%);
+    mask: linear-gradient(160deg, #000 10%, transparent 75%);
+    filter: blur(5px);
+}
+
+/* 牌：金色外框 + 深藍黑曜石 + 金色小點花紋 */
+.card { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.6)); }
+.card .face {
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: linear-gradient(135deg, #7A5A1E, #F7E2A0 35%, #A67C2E 55%, #FFF1C1 70%, #7A5A1E);
+}
+.card .face::before {
+    content: ""; position: absolute; inset: 4.5%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background:
+        radial-gradient(circle, rgba(247, 226, 160, 0.35) 1px, transparent 1.8px) 0 0 / 11px 11px,
+        radial-gradient(ellipse at 50% 30%, #2A3A75, #0D1230 70%);
+}
+.card .face::after {
+    content: ""; position: absolute; inset: 16%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    border: 0; background: transparent;
+    box-shadow: inset 0 0 0 1.5px rgba(247, 226, 160, 0.6);
+}
+.card .mark { color: #F3D58A; text-shadow: 0 0 8px rgba(255, 210, 120, 0.9); }
+.card.up .face::before {
+    background: radial-gradient(ellipse at 50% 35%, #FFF8E6, #EBDDB8 80%);
+}
+.card.up .label { color: #1B2140; }
+.card.up.red .label { color: #A3122A; }
+.card.up .rank { font-family: "Cinzel Decorative", serif; }
+.card.up { filter: drop-shadow(0 0 18px rgba(255, 214, 140, 0.75)); }
+
+/* 愛麗絲：被光照到 */
+#alice { filter: drop-shadow(0 0 14px rgba(255, 220, 160, 0.8)) brightness(0.95); }
+
+/* 黃銅懷錶 */
+#clock {
+    border: calc(var(--clock-size) * 0.05) solid transparent;
+    background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.5) 0.6px, transparent 1.2px) 0 0 / 23px 29px padding-box,
+        radial-gradient(circle at 40% 35%, #26356B, #0B1029 70%) padding-box,
+        conic-gradient(#7A5A1E, #F7E2A0, #A67C2E, #FFF1C1, #7A5A1E, #E8C36B, #6B4D18, #F7E2A0, #7A5A1E) border-box;
+    box-shadow: 0 0 0 2px #3A2A0C, 0 0 90px 10px rgba(255, 196, 110, 0.35), 0 30px 60px rgba(0, 0, 0, 0.7);
+}
+.tick { background: #E9C46A; opacity: 0.85; }
+.hour-dot { background: radial-gradient(circle at 35% 35%, #FFF1C1, #C9972F); box-shadow: 0 0 10px rgba(255, 210, 120, 0.9); }
+.hour-dot.arch {
+    background: radial-gradient(ellipse at 50% 100%, #FFE9B0, #D98A38 35%, #3B1838 75%);
+    border: 3px solid #E9C46A;
+    box-shadow: 0 0 30px rgba(255, 200, 120, 0.9);
+}
+.face-word {
+    font-family: "Cinzel Decorative", serif; font-size: calc(var(--clock-size) * 0.065);
+    color: #F3D58A; text-shadow: 0 0 12px rgba(255, 200, 110, 0.7); letter-spacing: 0.04em;
+}
+.hand { background: linear-gradient(90deg, #8A6420, #FFF1C1, #8A6420); border-radius: 999px; box-shadow: 0 0 8px rgba(255, 210, 120, 0.6); }
+#second-hand { background: #D3364E; box-shadow: 0 0 8px rgba(255, 80, 100, 0.8); }
+.pin { background: radial-gradient(circle, #FFF1C1, #A67C2E); box-shadow: 0 0 0 3px #3A2A0C; }
+.watch-bow { border: calc(var(--clock-size) * 0.03) solid #C9972F; box-shadow: 0 0 0 2px #3A2A0C, inset 0 0 0 2px #3A2A0C, 0 0 20px rgba(255, 200, 120, 0.4); }
+.watch-crown { background: repeating-linear-gradient(90deg, #F7E2A0 0 4px, #7A5A1E 4px 7px); }
+
+/* 最上層：漂浮的光點、底部的霧、四周變暗、電影寬銀幕黑邊 */
+#overlay {
+    background:
+        radial-gradient(circle at 12% 30%, rgba(255, 225, 160, 0.9) 0 2px, transparent 4px),
+        radial-gradient(circle at 27% 62%, rgba(255, 225, 160, 0.7) 0 1.5px, transparent 4px),
+        radial-gradient(circle at 78% 22%, rgba(255, 225, 160, 0.9) 0 2.5px, transparent 5px),
+        radial-gradient(circle at 86% 70%, rgba(190, 210, 255, 0.8) 0 2px, transparent 4px),
+        radial-gradient(circle at 64% 84%, rgba(255, 225, 160, 0.7) 0 1.5px, transparent 4px),
+        radial-gradient(circle at 38% 14%, rgba(190, 210, 255, 0.8) 0 1.5px, transparent 4px),
+        radial-gradient(circle at 92% 44%, rgba(255, 225, 160, 0.8) 0 2px, transparent 4px),
+        radial-gradient(circle at 6% 82%, rgba(255, 225, 160, 0.8) 0 2px, transparent 4px),
+        linear-gradient(to top, rgba(140, 160, 255, 0.28), transparent 30%),
+        radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.75) 100%);
+}
+#overlay::before, #overlay::after { content: ""; position: absolute; left: 0; right: 0; height: 6.5%; background: #000; }
+#overlay::before { top: 0; }
+#overlay::after { bottom: 0; }
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<div id="alice-layer"><div id="alice"></div></div>
+<div id="table"></div>
+<div id="clock-wrap">
+    <div class="watch-bow"></div><div class="watch-crown"></div>
+    <div id="clock"><div id="dial"></div><p class="face-word">Wonderland</p>
+        <div id="hour-hand" class="hand"></div><div id="minute-hand" class="hand"></div><div id="second-hand" class="hand"></div><div class="pin"></div>
+    </div>
+</div>
+<div id="overlay"></div>
+<script src="../js/characters.js"></script>
+<script src="mock.js"></script>
+</body>
+</html>

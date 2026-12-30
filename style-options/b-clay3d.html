@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>風格 B：清新極簡 3D（黏土與毛氈材質）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* 風格 B：清新極簡 3D —— 霧面黏土牌、毛氈紋理、柔和的光影，顏色少而乾淨 */
+:root {
+    /* 毛氈／黏土的細小顆粒（SVG 雜訊） */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 0 0.5 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body { font-family: "Fredoka", sans-serif; background: #EEF3EF; }
+
+#backdrop {
+    background:
+        var(--grain),
+        radial-gradient(ellipse at 20% 15%, #FFFFFF, transparent 50%),
+        linear-gradient(160deg, #E3F1EB, #F4E8E1 60%, #EFE4F4);
+}
+
+/* 牌：圓角菱形（正方形轉 45 度再拉高），霧面黏土 + 毛氈顆粒 + 立體光影 */
+.card { filter: drop-shadow(0 12px 10px rgba(110, 95, 160, 0.22)); }
+.card .face {
+    inset: auto;
+    left: 50%; top: 50%;
+    width: calc(var(--card-w) * 0.7071);
+    height: calc(var(--card-w) * 0.7071);
+    transform: translate(-50%, -50%) scaleY(1.45) rotate(45deg);
+    border-radius: 18%;
+    background:
+        var(--grain),
+        radial-gradient(circle at 28% 28%, #EDE7FD, #C3B6EE 60%, #A898E0);
+    box-shadow:
+        inset 3px 3px 5px rgba(255, 255, 255, 0.8),
+        inset -4px -4px 7px rgba(90, 70, 160, 0.28);
+}
+.card .mark { color: #FFFFFF; opacity: 0.75; font-size: calc(var(--card-w) * 0.14); text-shadow: 0 1px 2px rgba(90, 70, 160, 0.3); }
+.card.up .face {
+    background:
+        var(--grain),
+        radial-gradient(circle at 28% 28%, #FFFFFF, #FBF3EA 60%, #EADCCB);
+    box-shadow:
+        inset 3px 3px 5px rgba(255, 255, 255, 0.9),
+        inset -4px -4px 7px rgba(160, 120, 80, 0.22);
+}
+.card.up .label { color: #3E8E7E; font-weight: 600; }
+.card.up.red .label { color: #F07A8E; }
+.card.up .rank { font-size: calc(var(--card-w) * 0.26); }
+
+/* 愛麗絲：落在地上的柔和影子 */
+#alice { filter: drop-shadow(0 10px 8px rgba(110, 95, 160, 0.3)); }
+
+/* 時鐘：厚厚的黏土圓盤 */
+#clock {
+    background:
+        var(--grain),
+        radial-gradient(circle at 35% 28%, #FFFFFF, #F6F2FB 55%, #E3DCF1);
+    box-shadow:
+        0 0 0 calc(var(--clock-size) * 0.05) #CFC3F2,
+        0 0 0 calc(var(--clock-size) * 0.052) rgba(255, 255, 255, 0.6),
+        inset 6px 8px 14px rgba(255, 255, 255, 0.9),
+        inset -10px -14px 24px rgba(120, 100, 180, 0.18),
+        0 40px 60px -10px rgba(110, 95, 160, 0.35);
+}
+.tick { background: #B8ABE6; border-radius: 2px; width: 3px; height: 3%; }
+.hour-dot {
+    width: 5%; height: 5%;
+    background: radial-gradient(circle at 35% 30%, #FFFFFF, #FFB0C0 45%, #E9789A);
+    box-shadow: 0 3px 5px rgba(200, 90, 130, 0.35);
+}
+.hour-dot.arch {
+    background: radial-gradient(ellipse at 50% 85%, #DFF7EF, #7ACDB6 60%, #3E9C86);
+    box-shadow: inset 0 6px 10px rgba(30, 80, 70, 0.45), 0 0 0 5px #A8E2D2, 0 6px 10px rgba(60, 140, 120, 0.3);
+}
+.face-word { font-size: calc(var(--clock-size) * 0.055); color: #A99BDD; font-weight: 500; letter-spacing: 0.08em; }
+.hand { border-radius: 999px; box-shadow: 2px 5px 6px rgba(90, 70, 160, 0.25), inset 1px 1px 2px rgba(255, 255, 255, 0.6); }
+#hour-hand { background: linear-gradient(90deg, #8C7FE0, #6F61C9); width: 3.4%; margin-left: -1.7%; }
+#minute-hand { background: linear-gradient(90deg, #78D3BB, #4FB39A); width: 2.6%; margin-left: -1.3%; }
+#second-hand { background: #F58BA0; }
+.pin { background: radial-gradient(circle at 35% 30%, #FFFFFF, #FFC9D4 50%, #F58BA0); width: 7%; height: 7%; box-shadow: 0 4px 6px rgba(200, 90, 130, 0.35); }
+.watch-bow {
+    border: calc(var(--clock-size) * 0.04) solid #CFC3F2;
+    box-shadow: inset 2px 3px 4px rgba(255, 255, 255, 0.7), 0 6px 10px rgba(110, 95, 160, 0.25);
+}
+.watch-crown { background: linear-gradient(180deg, #E5DDFB, #BBAEEA); box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.7); }
+
+/* 最上層：一點點從左上照下來的柔光 */
+#overlay { background: radial-gradient(ellipse at 15% 0%, rgba(255, 255, 255, 0.45), transparent 45%); }
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<div id="alice-layer"><div id="alice"></div></div>
+<div id="table"></div>
+<div id="clock-wrap">
+    <div class="watch-bow"></div><div class="watch-crown"></div>
+    <div id="clock"><div id="dial"></div><p class="face-word">wonderland</p>
+        <div id="hour-hand" class="hand"></div><div id="minute-hand" class="hand"></div><div id="second-hand" class="hand"></div><div class="pin"></div>
+    </div>
+</div>
+<div id="overlay"></div>
+<script>window.MOCK = { cardW: 118 };</script>
+<script src="../js/characters.js"></script>
+<script src="mock.js"></script>
+</body>
+</html>

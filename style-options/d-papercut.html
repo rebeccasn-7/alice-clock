@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>風格 D：剪紙層疊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* 風格 D：剪紙層疊 —— 一層層剪好的色紙疊起來，每層都有影子；顏色飽和、溫暖 */
+:root {
+    --navy: #1E2A4A;
+    --teal: #1F8A8A;
+    --coral: #F26B5B;
+    --mustard: #F2B544;
+    --cream: #FFF4E0;
+    --pink: #F7A1B5;
+    --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body { font-family: "Baloo 2", sans-serif; background: var(--navy); }
+
+/* 背景：深藍夜空 + 一層層剪紙山丘（在牌縫和洞裡看得到） */
+#backdrop { background: var(--paper), var(--navy); }
+#backdrop svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* 牌：青綠色紙 + 中間剪出一層珊瑚紅、一層芥末黃（用偏移的深色層假裝影子） */
+.card { filter: drop-shadow(3px 6px 0 rgba(10, 15, 35, 0.45)); }
+.card .face {
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: var(--paper), var(--teal);
+}
+.card .face::before {
+    content: ""; position: absolute; inset: 14% 14% 11% 14%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: rgba(10, 30, 40, 0.35);
+    transform: translateY(4px);
+}
+.card .face::after {
+    content: ""; position: absolute; inset: 14%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: var(--paper), var(--coral);
+}
+.card .label::before {
+    content: ""; position: absolute; inset: 31%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: var(--paper), var(--mustard);
+    filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.3));
+}
+.card .label > * { position: relative; }
+.card .mark { color: var(--cream); font-size: calc(var(--card-w) * 0.12); }
+.card.up .face { background: var(--paper), var(--cream); }
+.card.up .face::before, .card.up .face::after, .card.up .label::before { display: none; }
+.card.up .label { color: var(--navy); }
+.card.up.red .label { color: var(--coral); }
+.card.up .rank { font-weight: 800; }
+
+#alice { filter: drop-shadow(4px 6px 0 rgba(10, 15, 35, 0.5)); }
+
+/* 時鐘：好幾圈不同顏色的紙疊起來 */
+#clock-wrap { filter: drop-shadow(6px 10px 0 rgba(10, 15, 35, 0.45)); }
+#clock {
+    background: var(--paper), radial-gradient(circle, var(--cream) 62%, #F6E6C9 62.5%, #F6E6C9 66%, var(--cream) 66.5%);
+    box-shadow:
+        0 0 0 calc(var(--clock-size) * 0.025) var(--mustard),
+        0 0 0 calc(var(--clock-size) * 0.03) rgba(0, 0, 0, 0.25),
+        0 0 0 calc(var(--clock-size) * 0.06) var(--coral),
+        0 0 0 calc(var(--clock-size) * 0.065) rgba(0, 0, 0, 0.25),
+        0 0 0 calc(var(--clock-size) * 0.09) var(--teal);
+}
+.tick { background: var(--navy); width: 3px; border-radius: 2px; }
+.hour-dot { background: var(--coral); width: 5.4%; height: 5.4%; box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.3); }
+.hour-dot:nth-child(odd) { background: var(--teal); }
+.hour-dot.arch {
+    background: var(--navy);
+    box-shadow: 0 0 0 5px var(--mustard), 3px 6px 0 5px rgba(0, 0, 0, 0.3);
+}
+.face-word { font-size: calc(var(--clock-size) * 0.075); color: var(--teal); font-weight: 800; text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.15); }
+.hand { background: var(--navy); border-radius: 999px; box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.25); }
+#hour-hand { width: 4%; margin-left: -2%; }
+#minute-hand { width: 2.8%; margin-left: -1.4%; }
+#second-hand { background: var(--coral); }
+.pin { background: var(--mustard); box-shadow: 0 0 0 4px var(--navy); }
+.watch-bow { border: calc(var(--clock-size) * 0.035) solid var(--mustard); box-shadow: 3px 5px 0 rgba(0, 0, 0, 0.3); }
+.watch-crown { background: var(--coral); }
+
+#overlay { background: radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(5, 10, 25, 0.35)); }
+</style>
+</head>
+<body>
+<div id="backdrop">
+    <!-- 剪紙山丘和星星：一層一層，越前面越亮 -->
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="#FFF4E0"><circle cx="200" cy="120" r="5"/><circle cx="1350" cy="200" r="6"/><circle cx="900" cy="80" r="4"/><circle cx="560" cy="260" r="4"/></g>
+        
+        <path d="M0 620 Q300 520 600 610 T1200 600 T1600 560 V1000 H0 Z" fill="#26365E"/>
+        <path d="M0 720 Q350 640 700 720 T1400 700 T1600 690 V1000 H0 Z" fill="#2C406C"/>
+        <path d="M0 830 Q400 760 800 830 T1600 800 V1000 H0 Z" fill="#334A7A"/>
+        <path d="M0 920 Q300 870 650 920 T1300 900 T1600 910 V1000 H0 Z" fill="#3B5588"/>
+    </svg>
+</div>
+<div id="alice-layer"><div id="alice"></div></div>
+<div id="table"></div>
+<div id="clock-wrap">
+    <div class="watch-bow"></div><div class="watch-crown"></div>
+    <div id="clock"><div id="dial"></div><p class="face-word">Wonderland</p>
+        <div id="hour-hand" class="hand"></div><div id="minute-hand" class="hand"></div><div id="second-hand" class="hand"></div><div class="pin"></div>
+    </div>
+</div>
+<div id="overlay"></div>
+<script src="../js/characters.js"></script>
+<script src="mock.js"></script>
+</body>
+</html>

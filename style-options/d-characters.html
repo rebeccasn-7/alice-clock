@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>剪紙風格：角色一覽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+body {
+    margin: 0;
+    padding: 28px 36px 36px;
+    font-family: "Baloo 2", "Microsoft JhengHei", sans-serif;
+    background: repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 46px), #7A4E6E;
+    color: #FBF2E2;
+}
+h1 { margin: 0 0 4px; font-size: 30px; }
+p { margin: 0 0 20px; opacity: 0.8; font-size: 16px; }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+.tile {
+    position: relative;
+    background: radial-gradient(ellipse at 50% 40%, #A06A88, #8C5A7A 70%);
+    border-radius: 14px;
+    padding: 10px 10px 12px;
+    text-align: center;
+    box-shadow: 4px 6px 0 rgba(40, 15, 35, 0.45);
+}
+.tile svg { width: 100%; height: auto; display: block; }
+.name { font-size: 19px; font-weight: 800; }
+.tag {
+    position: absolute; top: 8px; right: 8px;
+    background: #E8803A; color: #FBF2E2;
+    font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px;
+}
+</style>
+</head>
+<body>
+<h1>會出現的角色（剪紙風格）</h1>
+<p>全部角色都會出現在結局的仙境裡；有黃色標籤的角色，整點時會從拱門走出來或探頭。</p>
+<div class="grid" id="grid"></div>
+<script src="../js/characters-paper.js"></script>
+<script>
+    let html = "";
+    let first = true;
+    for (const key in PAPER) {
+        const tag = PAPER_ARCH_GUESTS.includes(key) ? '<span class="tag">整點拱門</span>' : "";
+        // 濾鏡只要放一次就好
+        html += `<div class="tile">${tag}
+            <svg viewBox="-4 -4 108 108">${first ? PAPER_FILTERS : ""}<g filter="url(#paper-cut)">${PAPER[key]}</g></svg>
+            <div class="name">${PAPER_NAMES[key]}</div></div>`;
+        first = false;
+    }
+    document.getElementById("grid").innerHTML = html;
+</script>
+</body>
+</html>

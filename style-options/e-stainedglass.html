@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>風格 E：教堂彩繪玻璃</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* 風格 E：彩繪玻璃 —— 牌是一片片寶石色玻璃，牌縫是黑色鉛條，時鐘是一扇玫瑰窗，光從後面透過來 */
+:root {
+    --lead: #15120F;
+    --ruby: #C2183A;
+    --sapphire: #1F4FB8;
+    --emerald: #14946A;
+    --amber: #F0A524;
+    --violet: #6B36B0;
+    /* 玻璃裡的氣泡和波紋 */
+    --glass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.02 0.08' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.35 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body { font-family: "Uncial Antiqua", serif; background: var(--lead); }
+#backdrop { background: radial-gradient(ellipse at 50% 50%, #2A2418, var(--lead) 70%); }
+
+/* 牌：外圈藍寶石玻璃，裡面一顆紅寶石，中間隔著鉛條 */
+.card .face {
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: var(--glass), radial-gradient(ellipse at 50% 35%, #6E9BFF, var(--sapphire) 55%, #0E2768);
+}
+.card:nth-child(3n) .face { background: var(--glass), radial-gradient(ellipse at 50% 35%, #7FA6FF, #2A5BC6 55%, #102C70); }
+.card:nth-child(4n) .face { background: var(--glass), radial-gradient(ellipse at 50% 35%, #6593F5, #1A45A6 55%, #0B2260); }
+.card .face::before {
+    content: ""; position: absolute; inset: 26%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: var(--lead);
+}
+.card .face::after {
+    content: ""; position: absolute; inset: 29%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: var(--glass), radial-gradient(circle at 40% 35%, #FF6D86, var(--ruby) 60%, #6E0A20);
+}
+.card .mark { position: relative; color: rgba(255, 230, 180, 0.0); }
+.card.up .face { background: var(--glass), radial-gradient(ellipse at 50% 40%, #FFF2C2, var(--amber) 70%, #A0600C); }
+.card.up .face::before, .card.up .face::after { display: none; }
+.card.up .label { font-family: Georgia, serif; font-weight: 700; color: var(--lead); text-shadow: 0 0 6px rgba(255, 240, 200, 0.8); }
+.card.up.red .label { color: #8E0F2A; }
+
+/* 愛麗絲：透過玻璃縫看見，帶一點彩色光 */
+#alice { filter: saturate(1.3) drop-shadow(0 0 16px rgba(255, 200, 120, 0.6)); }
+
+/* 時鐘：玫瑰窗 —— 12 片不同顏色的玻璃 + 鉛條輻條 */
+#clock {
+    background:
+        radial-gradient(circle, transparent 0 22%, var(--lead) 22% 23.5%, transparent 23.5% 61%, var(--lead) 61% 62.5%, transparent 62.5%),
+        repeating-conic-gradient(var(--lead) 0deg 1.2deg, transparent 1.2deg 30deg),
+        var(--glass),
+        radial-gradient(circle, #FFF6D8 0 22%, transparent 22%),
+        conic-gradient(from -15deg,
+            var(--ruby) 0 30deg, var(--amber) 0 60deg, var(--emerald) 0 90deg, var(--sapphire) 0 120deg,
+            var(--violet) 0 150deg, var(--ruby) 0 180deg, var(--amber) 0 210deg, var(--emerald) 0 240deg,
+            var(--sapphire) 0 270deg, var(--violet) 0 300deg, var(--ruby) 0 330deg, var(--amber) 0 360deg);
+    box-shadow:
+        0 0 0 6px var(--lead),
+        0 0 0 calc(var(--clock-size) * 0.05) #6B5328,
+        0 0 0 calc(var(--clock-size) * 0.05 + 4px) var(--lead),
+        0 0 120px 30px rgba(255, 190, 110, 0.35);
+}
+.tick { background: var(--lead); width: 3px; }
+.hour-dot {
+    width: 5.5%; height: 5.5%;
+    background: radial-gradient(circle at 35% 35%, #FFFFFF, #FFE7A6 50%, #E0A030);
+    box-shadow: 0 0 0 3px var(--lead), 0 0 14px rgba(255, 220, 140, 0.9);
+}
+.hour-dot.arch {
+    background: var(--glass), radial-gradient(ellipse at 50% 90%, #FFF6D8, var(--emerald) 70%, #08402E);
+    box-shadow: 0 0 0 5px var(--lead), 0 0 24px rgba(255, 220, 140, 0.8);
+}
+.face-word {
+    top: 56%; font-size: calc(var(--clock-size) * 0.04); color: var(--lead);
+    text-shadow: 0 0 8px rgba(255, 246, 216, 1);
+    z-index: 2;
+}
+.hand { background: var(--lead); border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 220, 140, 0.4); }
+#hour-hand { width: 3.6%; margin-left: -1.8%; }
+#minute-hand { width: 2.6%; margin-left: -1.3%; }
+#second-hand { background: #E8C46A; width: 1%; margin-left: -0.5%; }
+.pin { background: radial-gradient(circle, #FFF6D8, var(--amber)); box-shadow: 0 0 0 4px var(--lead); }
+.watch-bow { border: calc(var(--clock-size) * 0.03) solid #6B5328; box-shadow: 0 0 0 3px var(--lead), inset 0 0 0 3px var(--lead); }
+.watch-crown { background: repeating-linear-gradient(90deg, #8C6E35 0 4px, var(--lead) 4px 6px); }
+
+/* 最上層：光從上方透進來，四周暗下去 */
+#overlay {
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 230, 170, 0.22), transparent 55%),
+        radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.6) 100%);
+    mix-blend-mode: normal;
+}
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<div id="alice-layer"><div id="alice"></div></div>
+<div id="table"></div>
+<div id="clock-wrap">
+    <div class="watch-bow"></div><div class="watch-crown"></div>
+    <div id="clock"><div id="dial"></div><p class="face-word">Wonderland</p>
+        <div id="hour-hand" class="hand"></div><div id="minute-hand" class="hand"></div><div id="second-hand" class="hand"></div><div class="pin"></div>
+    </div>
+</div>
+<div id="overlay"></div>
+<script>window.MOCK = { cardW: 104 };</script>
+<script src="../js/characters.js"></script>
+<script src="mock.js"></script>
+</body>
+</html>

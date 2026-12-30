@@ -1,0 +1,1080 @@
+/* =========================================================
+   愛麗絲的懷錶時鐘 — 樣式表 style.css（剪紙風格）
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   1. 顏色變數
+   把顏色取好名字集中放在這裡，之後要改色只要改一個地方。
+   用法：color: var(--coral);
+   --------------------------------------------------------- */
+
+/* 先「登記」--clock-size 是一個長度（<length>）。
+   一般的 CSS 變數瀏覽器不知道它是什麼，改值時只能「瞬間跳過去」；
+   登記成長度之後，瀏覽器就能算出中間值，時鐘才能慢慢變大、變小。
+   inherits: true → 時鐘裡面的刻度、點點、字也會跟著一起慢慢變 */
+@property --clock-size {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 400px;
+}
+
+:root {
+    --night: #151D34;      /* 深藍夜空 */
+    --navy: #1E2A4A;       /* 深藍：寫字、指針 */
+    --teal: #1F8A8A;       /* 青綠 */
+    --coral: #F26B5B;      /* 珊瑚紅 */
+    --mustard: #F2B544;    /* 芥末黃 */
+    --cream: #FFF4E0;      /* 奶油白 */
+    --pink: #F7A1B5;       /* 粉紅 */
+
+    /* 紙張的顆粒：用 SVG 的 feTurbulence 做出雜訊，疊在顏色上面就像色紙 */
+    --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+    /* 時鐘自己的配色：結局時 finale.js 會整組換掉 */
+    --ring1: #F2B544;      /* 最裡面的紙環 */
+    --ring2: #F26B5B;      /* 中間的紙環 */
+    --ring3: #1F8A8A;      /* 外面的紙環 */
+    --rim: #FFF4E0;        /* 最外圈的白邊 */
+    --face: #FFF4E0;       /* 錶面 */
+    --band: #F6E6C9;       /* 錶面上的一圈淡色帶 */
+    --tick: #1E2A4A;       /* 刻度線 */
+    --dotA: #F26B5B;       /* 整點的點點（兩種顏色輪流） */
+    --dotB: #1F8A8A;
+    --hand: #1E2A4A;       /* 時針、分針 */
+    --second: #F26B5B;     /* 秒針 */
+    --word: #1F8A8A;       /* 錶面上的字 */
+
+    /* 時鐘的大小，clock.js 會依照螢幕大小重新設定 */
+    --clock-size: 400px;
+    /* 一張牌的寬度，cards.js 會重新設定 */
+    --card-w: 100px;
+    /* 小白兔的大小 */
+    --bunny-h: clamp(90px, 18vmin, 180px);
+}
+
+/* 讓 width / height 包含邊框和內距，比較好計算大小 */
+* {
+    box-sizing: border-box;
+}
+
+/* 整個網頁不要出現捲軸 */
+html,
+body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    font-family: "Baloo 2", "Microsoft JhengHei", sans-serif;
+    color: var(--navy);
+    background: var(--night);
+}
+
+/* 放濾鏡的 SVG 不佔位置、也看不到（main.js 會把剪紙濾鏡放進來） */
+.filter-host {
+    position: fixed;
+    width: 0;
+    height: 0;
+}
+
+/* 只給螢幕報讀軟體看的文字：畫面上藏起來 */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------------------------------------------------------
+   2. 圖層
+   position: fixed + inset: 0 → 鋪滿整個畫面
+   z-index 越大，越上層
+   --------------------------------------------------------- */
+#night,
+#scene,
+#overlay {
+    position: fixed;
+    inset: 0;
+}
+
+#night svg,
+#scene svg,
+#overlay svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+#night {
+    z-index: 0;
+    background: var(--paper), var(--night);
+}
+
+#scene {
+    z-index: 1;
+    opacity: 0;                 /* 一開始看不見 */
+    transition: opacity 2.5s;   /* 結局時慢慢浮現 */
+}
+
+#bunny-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;   /* 滑鼠會「穿過」這一層，才點得到牌 */
+    overflow: hidden;
+    transition: opacity 1.5s;
+}
+
+#table {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+}
+
+#clock-wrap {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: var(--clock-size);
+    height: var(--clock-size);
+    transform: translate(-50%, -50%);   /* 往左上移動自己的一半 → 剛好置中 */
+    z-index: 4;
+    /* 整個時鐘下面有一片影子，像一張厚紙板浮在背景上 */
+    filter: drop-shadow(0 18px 14px rgba(5, 8, 20, 0.6));
+}
+
+#overlay {
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 2.5s;
+}
+
+#smoke {
+    position: fixed;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* ---------------------------------------------------------
+   3. 撲克牌
+   每張牌的結構：
+   .card（按鈕，負責位置和影子）
+     └ .card-inner（負責翻轉）
+         ├ .card-back （牌背：青綠紙 + 珊瑚紅菱形 + 芥末黃菱形）
+         └ .card-front（牌面：奶油白紙 + 數字和花色）
+   --------------------------------------------------------- */
+
+/* 菱形的形狀：用 clip-path 把長方形剪成菱形
+   --shape 是 cards.js 幫每張牌算好的「有點歪的菱形」，像用剪刀手剪的 */
+.card-face {
+    clip-path: var(--shape, polygon(50% 0, 100% 50%, 50% 100%, 0 50%));
+}
+
+/* 牌背裡面那幾層小菱形：標準的菱形 */
+.card-back::before,
+.card-back::after,
+.card-back .mark::before,
+.card-front::before,
+.card-front::after {
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.card {
+    position: absolute;    /* left / top 由 cards.js 設定 */
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    perspective: 700px;    /* 3D 翻牌需要「透視」，數字越小越立體 */
+    font-family: inherit;
+    /* 剪紙的落影：往右下偏一點、不模糊 → 像一張紙片疊在背景上 */
+    filter: drop-shadow(3px 6px 0 rgba(5, 8, 20, 0.55));
+    /* 按鈕本身是長方形，四個角會擋到旁邊的牌；
+       所以按鈕不接收滑鼠，只讓裡面「剪成菱形的牌面」接收。
+       點到牌面時，click 事件還是會往上傳到按鈕。 */
+    pointer-events: none;
+}
+
+.card-face {
+    pointer-events: auto;
+}
+
+/* 時鐘底下的牌只是裝飾，不能點 */
+.card.deco {
+    cursor: default;
+}
+
+.card-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;   /* 讓兩個面保持 3D 位置 */
+    transition: transform 0.45s ease;
+}
+
+/* 加上 is-up 這個 class → 整張牌沿著 Y 軸轉 180 度，翻到正面 */
+.card.is-up .card-inner {
+    transform: rotateY(180deg);
+}
+
+.card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;    /* 轉到背後的那一面就藏起來 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* --- 牌背 --- */
+.card-back {
+    background: var(--paper), var(--teal);
+}
+
+/* 珊瑚紅菱形下面的影子（往下偏一點） */
+.card-back::before {
+    content: "";
+    position: absolute;
+    inset: 16% 16% 12%;
+    background: rgba(5, 15, 25, 0.4);
+    transform: translateY(5%);
+}
+
+/* 珊瑚紅菱形 */
+.card-back::after {
+    content: "";
+    position: absolute;
+    inset: 16%;
+    background: var(--paper), var(--coral);
+}
+
+/* 正中間：芥末黃小菱形 + 梅花 */
+.card-back .mark {
+    position: absolute;
+    inset: 0;
+    z-index: 1;    /* 疊在珊瑚紅菱形上面 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--navy);
+    font-size: calc(var(--card-w) * 0.13);
+    font-family: "Segoe UI Symbol", "Apple Symbols", serif;
+    font-variant-emoji: text;   /* 用文字符號，不要變成彩色 emoji */
+}
+
+.card-back .mark::before {
+    content: "";
+    position: absolute;
+    inset: 33%;
+    z-index: -1;   /* 在梅花的後面 */
+    background: var(--paper), var(--mustard);
+}
+
+/* 裝飾牌（時鐘底下）顏色暗一點，看起來比較遠 */
+.card.deco .card-back {
+    filter: brightness(0.7);
+}
+
+/* --- 牌面：奶油白的紙 + 一圈細細的內框 --- */
+.card-front {
+    transform: rotateY(180deg);     /* 一開始就背對我們 */
+    background: var(--paper), var(--cream);
+    color: var(--navy);
+}
+
+/* 用兩個菱形疊出一圈細框：外面淡棕、裡面奶油白 */
+.card-front::before {
+    content: "";
+    position: absolute;
+    inset: 7%;
+    background: #E6CFA6;
+}
+
+.card-front::after {
+    content: "";
+    position: absolute;
+    inset: 9%;
+    background: var(--paper), var(--cream);
+}
+
+.card-front span {
+    position: relative;
+    z-index: 1;
+    line-height: 1;
+    font-variant-emoji: text;
+}
+
+.card-front .rank {
+    font-size: calc(var(--card-w) * 0.32);
+    font-weight: 800;
+}
+
+.card-front .suit {
+    font-size: calc(var(--card-w) * 0.2);
+    font-family: "Segoe UI Symbol", "Apple Symbols", serif;
+}
+
+/* 紅心、方塊用珊瑚紅 */
+.card-front.red {
+    color: var(--coral);
+}
+
+/* 滑鼠移到牌上：牌背稍微變亮 */
+.card:not(.deco):hover .card-back {
+    filter: brightness(1.12);
+}
+
+/* 用鍵盤 Tab 選到牌時，牌背變成芥末黃，看得出選到哪一張 */
+.card:focus-visible .card-back {
+    background: var(--paper), var(--mustard);
+}
+
+.card:focus {
+    outline: none;
+}
+
+/* --- 配對成功：牌轉一圈縮小消失 --- */
+.card.is-gone {
+    animation: poof 0.7s ease-in forwards;
+}
+
+.card.is-gone .card-face {
+    pointer-events: none;
+}
+
+@keyframes poof {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    35% {
+        transform: scale(1.12) rotate(-8deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(0) rotate(160deg);
+        opacity: 0;
+    }
+}
+
+/* 重新排版時，已經消失的牌直接藏起來（不用再播一次動畫） */
+.card.is-gone-now {
+    visibility: hidden;
+}
+
+/* ---------------------------------------------------------
+   4. 懷錶時鐘：好幾圈不同顏色的紙疊起來
+   --------------------------------------------------------- */
+
+/* 懷錶上方的吊環 */
+.watch-bow {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--clock-size) * -0.26);
+    width: 24%;
+    height: 18%;
+    transform: translateX(-50%);
+    border: calc(var(--clock-size) * 0.035) solid var(--ring1);
+    border-radius: 50%;
+    box-shadow: 3px 5px 0 rgba(5, 8, 20, 0.3);
+}
+
+/* 吊環下面的旋鈕 */
+.watch-crown {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--clock-size) * -0.16);
+    width: 11%;
+    height: 8%;
+    transform: translateX(-50%);
+    border-radius: 30% 30% 12% 12%;
+    background: var(--ring2);
+}
+
+/* 錶面：一圈圈的細紋 + 一圈淡色帶；外面用 box-shadow 疊出好幾圈紙環
+   （每圈紙環中間夾一條半透明的深色 = 紙和紙之間的影子） */
+#clock {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        repeating-radial-gradient(circle, rgba(0, 0, 0, 0.04) 0 1px, transparent 1px 4px),
+        radial-gradient(circle, var(--face) 60%, var(--band) 60.5%, var(--band) 66%, var(--face) 66.5%);
+    box-shadow:
+        0 0 0 calc(var(--clock-size) * 0.03) var(--ring1),
+        0 0 0 calc(var(--clock-size) * 0.036) rgba(5, 8, 20, 0.3),
+        0 0 0 calc(var(--clock-size) * 0.065) var(--ring2),
+        0 0 0 calc(var(--clock-size) * 0.071) rgba(5, 8, 20, 0.3),
+        0 0 0 calc(var(--clock-size) * 0.1) var(--ring3),
+        0 0 0 calc(var(--clock-size) * 0.106) rgba(5, 8, 20, 0.3),
+        0 0 0 calc(var(--clock-size) * 0.125) var(--rim);
+}
+
+/* 錶面上的字 */
+.face-word {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 27%;
+    margin: 0;
+    text-align: center;
+    font-size: calc(var(--clock-size) * 0.075);
+    font-weight: 800;
+    color: var(--word);
+    text-shadow: 2px 3px 0 rgba(5, 8, 20, 0.12);
+    transition: color 2s;
+}
+
+/* 秒的刻度：細線。位置用 transform 轉到圓周上（clock.js 設定角度） */
+.tick {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3px;
+    height: 4%;
+    background: var(--tick);
+    border-radius: 2px;
+}
+
+/* 整點的刻度：點點。位置用 left / top 設定（clock.js 計算） */
+.hour-dot {
+    position: absolute;
+    width: var(--dot, 5.4%);    /* --dot：clock.js 給每個點點的大小（每顆都不太一樣，像手剪的） */
+    height: var(--dot, 5.4%);
+    transform: translate(-50%, -50%);
+    background: var(--dotA);
+    border-radius: 48% 52% 45% 55% / 52% 45% 55% 48%;
+    box-shadow: 2px 3px 0 rgba(5, 8, 20, 0.25);
+    border: 0 solid var(--ring1);
+    /* 這些屬性改變時都會慢慢變化 → 點點「長大」變成拱門 */
+    transition: width 1.2s, height 1.2s, border-radius 1.2s, background 1.2s, border-width 1.2s;
+}
+
+/* 點點兩種顏色輪流 */
+.hour-dot:nth-child(odd) {
+    background: var(--dotB);
+}
+
+/* ---- 功能四：整點時，點點變成小拱門 ---- */
+.hour-dot.is-arch {
+    width: 17%;
+    height: 22%;
+    /* 上面圓、下面平 → 拱門形狀 */
+    border-radius: 50% 50% 8% 8% / 40% 40% 6% 6%;
+    border-width: calc(var(--clock-size) * 0.014);
+    /* 拱門裡面是深深的夜空，越往裡越暗 */
+    background: radial-gradient(ellipse at 50% 90%, #2C4A7A, #151D34 60%, #0B0F1C);
+    box-shadow: 3px 5px 0 rgba(5, 8, 20, 0.35);
+    z-index: 3;
+}
+
+/* 從拱門出來的角色 */
+.arch-guest {
+    position: absolute;
+    left: 4%;
+    bottom: 2%;
+    width: 92%;
+}
+
+.arch-guest svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+/* 探頭模式：只露出一部分，所以拱門要把超出去的部分剪掉 */
+.hour-dot.is-arch.peek {
+    overflow: hidden;
+}
+
+.arch-guest.peek {
+    animation: peek 6s ease-in-out 1s 3 both;
+}
+
+/* 探頭：從右邊門框探進來、歪頭看一看，再縮回去 */
+@keyframes peek {
+    0%,
+    100% {
+        transform: translateX(80%) rotate(0deg);
+    }
+
+    25%,
+    40% {
+        transform: translateX(28%) rotate(-12deg);
+    }
+
+    55%,
+    70% {
+        transform: translateX(22%) rotate(8deg);
+    }
+}
+
+/* 走出來模式：從門裡的暗處變大走出來，再走回去 */
+.arch-guest.walk {
+    transform-origin: 50% 100%;
+    animation: walk-out 7s ease-in-out 1s 2 both;
+}
+
+@keyframes walk-out {
+    0%,
+    100% {
+        transform: translateY(0) scale(0.3);
+        opacity: 0;
+    }
+
+    15% {
+        opacity: 1;
+    }
+
+    40%,
+    65% {
+        transform: translateY(55%) scale(1.25) rotate(0deg);
+        opacity: 1;
+    }
+
+    50% {
+        transform: translateY(52%) scale(1.25) rotate(-5deg);
+    }
+
+    58% {
+        transform: translateY(52%) scale(1.25) rotate(5deg);
+    }
+
+    85% {
+        opacity: 1;
+    }
+}
+
+/* 指針：從圓心往上長，用 transform: rotate() 轉角度（clock.js 設定） */
+.hand {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    transform-origin: 50% 100%;   /* 旋轉的中心在指針的「底部」= 圓心 */
+    background: var(--hand);
+    border-radius: 999px;
+    box-shadow: 3px 4px 0 rgba(5, 8, 20, 0.22);
+    z-index: 4;
+}
+
+/* 指針尖端放一個撲克牌花色 */
+.hand::after {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translate(-50%, -70%);
+    color: var(--hand);
+    font-family: "Segoe UI Symbol", "Apple Symbols", serif;
+    font-variant-emoji: text;
+    line-height: 1;
+}
+
+#hour-hand {
+    width: 4%;
+    height: 24%;
+    margin-left: -2%;   /* 往左移一半寬度，才會剛好在中心 */
+}
+
+#hour-hand::after {
+    content: "♠";
+    font-size: calc(var(--clock-size) * 0.08);
+}
+
+#minute-hand {
+    width: 2.8%;
+    height: 34%;
+    margin-left: -1.4%;
+}
+
+#minute-hand::after {
+    content: "♦";
+    font-size: calc(var(--clock-size) * 0.06);
+}
+
+#second-hand {
+    width: 0.9%;
+    height: 39%;
+    margin-left: -0.45%;
+    background: var(--second);
+    /* 秒針每跳一下會有一點點彈跳感 */
+    transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+#second-hand::after {
+    content: "♥";
+    color: var(--second);
+    font-size: calc(var(--clock-size) * 0.055);
+}
+
+/* 圓心的釘子 */
+.pin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6%;
+    height: 6%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--ring1);
+    box-shadow: 0 0 0 4px var(--hand);
+    z-index: 5;
+}
+
+/* ---------------------------------------------------------
+   5. 小白兔
+   --------------------------------------------------------- */
+#bunny {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--bunny-h);
+    height: var(--bunny-h);
+    transform-origin: 50% 100%;   /* 變大變小、壓扁時，以腳底為中心 */
+    /* 剪紙落影 */
+    filter: drop-shadow(4px 6px 0 rgba(5, 8, 20, 0.5));
+    /* 實際位置、大小和跳多高，由 bunny.js 用 transform 設定 */
+}
+
+#bunny svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* 往左跳時，把整隻兔子左右翻過來（畫的時候臉朝右） */
+#bunny.facing-left svg {
+    transform: scaleX(-1);
+}
+
+/* SVG 裡的零件要以「自己的範圍」當旋轉基準（transform-box: fill-box） */
+#bunny .hind-leg,
+#bunny .front-leg,
+#bunny .tail,
+#bunny .head,
+#bunny .ears,
+#bunny .eye,
+#bunny .nose {
+    transform-box: fill-box;
+    transition: transform 0.15s;
+}
+
+#bunny .hind-leg {
+    transform-origin: 30% 20%;    /* 後腳從大腿轉 */
+}
+
+#bunny .front-leg {
+    transform-origin: 50% 0;      /* 前腳從肩膀轉 */
+}
+
+#bunny .head {
+    transform-origin: 20% 90%;    /* 頭從脖子轉 */
+    transition: transform 0.5s;
+}
+
+#bunny .ears {
+    transform-origin: 50% 100%;   /* 耳朵從耳根轉 */
+}
+
+#bunny .eye,
+#bunny .nose {
+    transform-origin: 50% 50%;
+}
+
+/* ---- 跳：在空中時後腳往後蹬、前腳往前伸，耳朵被風吹得往後倒 ---- */
+#bunny.in-air .hind-leg {
+    transform: rotate(32deg);
+}
+
+#bunny.in-air .front-leg {
+    transform: rotate(-38deg);
+}
+
+#bunny.hop .ears {
+    transform: rotate(-14deg);
+}
+
+/* ---- 坐著看前面：眨眼睛、耳朵偶爾抖一下 ---- */
+#bunny.sit .eye {
+    animation: blink 3s infinite;
+}
+
+#bunny.sit .ears {
+    animation: ear-twitch 2.8s ease-in-out infinite;
+}
+
+@keyframes blink {
+    0%,
+    92%,
+    100% {
+        transform: scaleY(1);
+    }
+
+    95% {
+        transform: scaleY(0.1);
+    }
+}
+
+@keyframes ear-twitch {
+    0%,
+    80%,
+    100% {
+        transform: rotate(0);
+    }
+
+    85% {
+        transform: rotate(-9deg);
+    }
+
+    90% {
+        transform: rotate(4deg);
+    }
+}
+
+/* ---- 東張西望：頭抬起來左右看，尾巴搖一搖 ---- */
+#bunny.look .head {
+    animation: look-around 2.6s ease-in-out infinite;
+}
+
+#bunny.look .tail {
+    transform-origin: 50% 50%;
+    animation: wag 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes look-around {
+    0%,
+    100% {
+        transform: rotate(-8deg);
+    }
+
+    50% {
+        transform: rotate(6deg);
+    }
+}
+
+@keyframes wag {
+    to {
+        transform: rotate(18deg);
+    }
+}
+
+/* ---- 聞聞地上：低頭、鼻子一直動 ---- */
+#bunny.sniff .head {
+    transform: rotate(16deg);
+}
+
+#bunny.sniff .nose {
+    animation: sniff 0.25s ease-in-out infinite alternate;
+}
+
+@keyframes sniff {
+    to {
+        transform: translateY(-0.8px) scale(1.12);
+    }
+}
+
+/* ---------------------------------------------------------
+   6. 結局的魔術煙霧
+   --------------------------------------------------------- */
+.puff {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(14px);
+    opacity: 0;
+    animation: puff 3.4s ease-out forwards;
+}
+
+@keyframes puff {
+    0% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0;
+    }
+
+    25% {
+        opacity: 0.95;
+    }
+
+    100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.7);
+        opacity: 0;
+    }
+}
+
+.sparkle {
+    position: absolute;
+    color: var(--mustard);
+    text-shadow: 0 0 8px var(--cream);
+    animation: twinkle 1.6s ease-in-out forwards;
+}
+
+@keyframes twinkle {
+    0%,
+    100% {
+        transform: scale(0) rotate(0deg);
+        opacity: 0;
+    }
+
+    50% {
+        transform: scale(1.4) rotate(90deg);
+        opacity: 1;
+    }
+}
+
+/* ---------------------------------------------------------
+   7. 功能五：全部牌消失後 → body 加上 wonderland
+   仙境像立體書一樣，一片一片從下往上「彈」起來
+   --------------------------------------------------------- */
+body.wonderland #scene,
+body.wonderland #overlay {
+    opacity: 1;
+}
+
+/* 跳來跳去的小白兔退場（仙境裡已經有好多角色了） */
+body.wonderland #bunny-layer {
+    opacity: 0;
+}
+
+body.wonderland .card.deco {
+    opacity: 0;
+    transition: opacity 1.5s;
+}
+
+body.wonderland #table {
+    pointer-events: none;
+}
+
+/* 時鐘外圈多一圈芥末黃的光，跟仙境融在一起 */
+body.wonderland #clock-wrap {
+    filter: drop-shadow(0 18px 14px rgba(5, 8, 20, 0.6)) drop-shadow(0 0 28px rgba(242, 181, 68, 0.45));
+}
+
+/* ---- 時鐘上的「再玩一次」按鈕 ---- */
+/* 指針、中心釘、Wonderland 字不能點，指針剛好轉過按鈕時，滑鼠也會「穿過」它們點到按鈕 */
+.hand,
+.pin,
+.face-word {
+    pointer-events: none;
+}
+
+.replay-btn {
+    position: absolute;
+    left: 50%;
+    top: 68%;
+    transform: translate(-50%, -50%);
+    z-index: 6;                 /* 蓋在指針上面 */
+    padding: 0.2em 0.95em 0.1em;
+    font: inherit;              /* 按鈕預設不會用網頁的字型，要自己指定 */
+    font-size: calc(var(--clock-size) * 0.042);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--cream);
+    background: var(--paper), var(--navy);
+    border: 1.5px solid var(--mustard);
+    border-radius: 999px;
+    box-shadow: 2px 3px 0 rgba(5, 8, 20, 0.3);   /* 剪紙的影子 */
+    cursor: pointer;
+    /* 平常看不見、也按不到（visibility: hidden 也讓 Tab 鍵跳過它） */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.8s, visibility 0.8s, transform 0.15s, box-shadow 0.15s;
+}
+
+/* 按鈕裡面再畫一圈虛線，像縫在布上的小標籤 */
+.replay-btn::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px dashed rgba(255, 244, 224, 0.45);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+/* 結局彈完 → finale.js 在 body 加上 can-replay → 按鈕浮現 */
+body.can-replay .replay-btn {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* 滑過時像紙片被拿起來一點 */
+.replay-btn:hover {
+    transform: translate(-50%, -50%) translateY(-2px);
+    box-shadow: 3px 5px 0 rgba(5, 8, 20, 0.28);
+    background: var(--paper), #263760;   /* 亮一點點的深藍 */
+}
+
+/* 按下去時貼回桌面 */
+.replay-btn:active {
+    transform: translate(-50%, -50%) translateY(1px);
+    box-shadow: 1px 2px 0 rgba(5, 8, 20, 0.35);
+}
+
+.replay-btn:focus-visible {
+    outline: 3px solid var(--mustard);
+    outline-offset: 3px;
+}
+
+/* 再玩一次時，新的牌慢慢浮現（cards.js 的 newGame 會加上 deal） */
+#table.deal {
+    animation: deal-in 1s ease-out both;
+}
+
+@keyframes deal-in {
+    from {
+        opacity: 0;
+    }
+}
+
+/* ---- 仙境裡的角色動起來 ----
+   scene-paper.js 把每個角色包進 <g class="actor actor-角色名字">，
+   仙境彈完後 finale.js 在 body 加上 scene-alive，下面的動畫才開始。
+   在 SVG 裡，px 就是角色自己畫布上的 1 格（角色的畫布是 100 x 100） */
+body.scene-alive .actor {
+    transform-box: fill-box;        /* 以角色自己為準…… */
+    transform-origin: 50% 100%;     /* ……的腳底中間，轉身、搖擺都繞著腳底 */
+}
+
+/* 走來走去：往一邊走 → 轉身 → 走回來 → 再轉身。
+   同時用 translate 上下輕輕彈，像一步一步在走 */
+body.scene-alive :is(.actor-cardSoldier, .actor-knave, .actor-dodo, .actor-bill) {
+    animation: walk 9s ease-in-out infinite, step 0.45s ease-in-out infinite;
+}
+
+body.scene-alive :is(.actor-hedgehog, .actor-mouse) {
+    animation: walk 6s ease-in-out infinite, step 0.3s ease-in-out infinite;
+}
+
+/* 紅鶴走得慢、步伐大 */
+body.scene-alive .actor-flamingo {
+    animation: walk 12s ease-in-out infinite, step 0.8s ease-in-out infinite;
+}
+
+@keyframes walk {
+    0%, 100% { transform: translateX(0) scaleX(1); }
+    45%      { transform: translateX(30px) scaleX(1); }
+    50%      { transform: translateX(30px) scaleX(-1); }   /* 轉身 */
+    95%      { transform: translateX(0) scaleX(-1); }
+}
+
+@keyframes step {
+    50% { translate: 0 -2.5px; }
+}
+
+/* 白兔、三月兔：原地蹦蹦跳，落地時壓扁一點 */
+body.scene-alive :is(.actor-rabbit, .actor-marchHare) {
+    animation: hop 1.6s ease-in-out infinite;
+}
+
+@keyframes hop {
+    0%, 60%, 100% { transform: translateY(0) scaleY(1); }
+    20%           { transform: translateY(-14px) scaleY(1.04); }
+    45%           { transform: translateY(0) scaleY(0.9); }
+}
+
+/* 皇后：氣得跺腳（砍掉他的頭！） */
+body.scene-alive .actor-queen {
+    animation: stomp 2.4s ease-in-out infinite;
+}
+
+@keyframes stomp {
+    0%, 40%, 100% { transform: rotate(0) scale(1); }
+    50%           { transform: rotate(-4deg) scale(1.06); }
+    60%           { transform: rotate(4deg) scale(1.06); }
+    70%           { transform: rotate(0) scale(1); }
+}
+
+/* 國王、公爵夫人、毛毛蟲、愛麗絲：左右慢慢搖擺 */
+body.scene-alive :is(.actor-king, .actor-duchess, .actor-caterpillar) {
+    animation: sway 4s ease-in-out infinite;
+}
+
+body.scene-alive .actor-aliceBack {
+    animation: sway 6s ease-in-out infinite;
+}
+
+@keyframes sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50%      { transform: rotate(3deg); }
+}
+
+/* 帽匠：跳起來轉一下，像在開茶會開得很高興 */
+body.scene-alive .actor-hatter {
+    animation: twirl 3.5s ease-in-out infinite;
+}
+
+@keyframes twirl {
+    0%, 55%, 100% { transform: translateY(0) rotate(0) scaleX(1); }
+    65%           { transform: translateY(-12px) rotate(-6deg) scaleX(1); }
+    75%           { transform: translateY(-12px) rotate(6deg) scaleX(-1); }
+    85%           { transform: translateY(0) rotate(0) scaleX(1); }
+}
+
+/* 獅鷲、假海龜：在空中慢慢上下漂浮 */
+body.scene-alive :is(.actor-gryphon, .actor-mockTurtle) {
+    transform-origin: 50% 50%;
+    animation: float 5s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-10px) rotate(2deg); }
+}
+
+/* 柴郡貓：慢慢消失、又慢慢出現 */
+body.scene-alive .actor-cheshire {
+    animation: vanish 7s ease-in-out infinite;
+}
+
+@keyframes vanish {
+    0%, 35%, 100% { opacity: 1; }
+    55%, 65%      { opacity: 0.08; }
+}
+
+/* 睡鼠：睡著了，肚子一起一伏 */
+body.scene-alive .actor-dormouse {
+    animation: breathe 3s ease-in-out infinite;
+}
+
+@keyframes breathe {
+    50% { transform: scale(1.04, 0.95); }
+}
+
+/* finale.js 會把仙境的每一片紙包進 .pop：
+   transform-box: fill-box → 以這片紙自己的底部為中心，
+   從壓扁（scaleY 0）彈到原本的高度，像翻開立體書時紙片立起來 */
+.pop {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: pop-up 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes pop-up {
+    from {
+        transform: scaleY(0);
+    }
+
+    to {
+        transform: scaleY(1);
+    }
+}
+
+/* ---------------------------------------------------------
+   8. 使用者在系統設定「減少動態效果」時，動畫縮到很短
+   --------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

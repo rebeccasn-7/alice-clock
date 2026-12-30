@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>風格 C：維多利亞銅版畫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* 風格 C：維多利亞銅版畫 —— 泛黃的舊書頁、墨水交叉排線、只用深褐和一點暗紅 */
+:root {
+    --ink: #2B1D12;
+    --paper: #EFE3C6;
+    --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.33 0 0 0 0 0.18 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body { font-family: "IM Fell English", Georgia, serif; background: var(--paper); color: var(--ink); }
+
+#backdrop {
+    background:
+        var(--paper-grain),
+        repeating-linear-gradient(0deg, rgba(43, 29, 18, 0.12) 0 1px, transparent 1px 4px),
+        var(--paper);
+}
+
+/* 牌：墨線外框 + 密密的交叉排線（像版畫刻出來的陰影） */
+.card .face {
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: var(--ink);
+}
+.card .face::before {
+    content: ""; position: absolute; inset: 3%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background:
+        var(--paper-grain),
+        repeating-linear-gradient(55deg, rgba(43, 29, 18, 0.55) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(-55deg, rgba(43, 29, 18, 0.35) 0 1px, transparent 1px 5px),
+        var(--paper);
+}
+.card .face::after {
+    content: ""; position: absolute; inset: 15%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: var(--ink);
+}
+.card .label::before {
+    content: ""; position: absolute; inset: 17%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: var(--paper-grain), var(--paper);
+}
+.card .label > * { position: relative; }
+.card .mark { color: var(--ink); }
+.card.up .face::before { background: var(--paper-grain), var(--paper); }
+.card.up .label::before { display: none; }
+.card.up .face::after {
+    inset: 8%;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--ink);
+}
+.card.up .label { color: var(--ink); font-style: italic; }
+.card.up.red .label { color: #7A1F1F; }
+
+/* 愛麗絲和白兔：變成褐色墨水印刷 */
+#alice, .hour-dot .guest { filter: grayscale(1) sepia(1) contrast(1.15) brightness(0.8); }
+
+/* 時鐘：紙做的錶面、刻線的同心圓、墨水的刻度 */
+#clock {
+    background:
+        var(--paper-grain),
+        repeating-radial-gradient(circle, transparent 0 6px, rgba(43, 29, 18, 0.13) 6px 7px),
+        radial-gradient(circle, var(--paper) 55%, #E2D2AE);
+    box-shadow:
+        0 0 0 2px var(--ink),
+        0 0 0 9px var(--paper),
+        0 0 0 10px var(--ink),
+        0 0 0 calc(var(--clock-size) * 0.05) #DCC9A1,
+        0 0 0 calc(var(--clock-size) * 0.05 + 2px) var(--ink);
+}
+.tick { background: var(--ink); width: 1.4px; }
+.hour-dot { background: var(--ink); box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink); }
+.hour-dot.arch {
+    background:
+        repeating-linear-gradient(90deg, var(--ink) 0 1.2px, transparent 1.2px 3.5px),
+        #CDB98E;
+    box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink);
+}
+.face-word { font-style: italic; font-size: calc(var(--clock-size) * 0.08); color: var(--ink); }
+.face-word::after { content: "— est. 1865 —"; display: block; font-size: 0.38em; font-style: normal; letter-spacing: 0.2em; margin-top: 4px; }
+.hand { background: var(--ink); clip-path: polygon(50% 0, 100% 12%, 62% 30%, 70% 100%, 30% 100%, 38% 30%, 0 12%); }
+#hour-hand { width: 5%; margin-left: -2.5%; }
+#minute-hand { width: 3.6%; margin-left: -1.8%; }
+#second-hand { background: #7A1F1F; clip-path: none; width: 0.5%; margin-left: -0.25%; }
+.pin { background: var(--paper); box-shadow: 0 0 0 2px var(--ink), 0 0 0 5px var(--paper), 0 0 0 6px var(--ink); }
+.watch-bow { border: calc(var(--clock-size) * 0.025) double var(--ink); }
+.watch-crown { background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, var(--paper) 1.5px 4px); box-shadow: 0 0 0 1.5px var(--ink); }
+
+/* 最上層：舊書頁的邊緣變暗、黃斑 */
+#overlay {
+    background:
+        radial-gradient(circle at 8% 88%, rgba(150, 100, 40, 0.18), transparent 7%),
+        radial-gradient(circle at 93% 12%, rgba(150, 100, 40, 0.15), transparent 6%),
+        radial-gradient(circle at 70% 92%, rgba(150, 100, 40, 0.12), transparent 4%),
+        radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(90, 55, 20, 0.45) 100%);
+    box-shadow: inset 0 0 0 14px var(--paper), inset 0 0 0 16px var(--ink), inset 0 0 0 20px var(--paper), inset 0 0 0 21px var(--ink);
+}
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<div id="alice-layer"><div id="alice"></div></div>
+<div id="table"></div>
+<div id="clock-wrap">
+    <div class="watch-bow"></div><div class="watch-crown"></div>
+    <div id="clock"><div id="dial"></div><p class="face-word">Wonderland</p>
+        <div id="hour-hand" class="hand"></div><div id="minute-hand" class="hand"></div><div id="second-hand" class="hand"></div><div class="pin"></div>
+    </div>
+</div>
+<div id="overlay"></div>
+<script src="../js/characters.js"></script>
+<script src="mock.js"></script>
+</body>
+</html>

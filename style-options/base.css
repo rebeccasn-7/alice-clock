@@ -1,0 +1,41 @@
+/* 5 種風格共用的「版面」：只管位置和大小，不管長相 */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+
+#backdrop, #overlay, #alice-layer, #table { position: fixed; inset: 0; }
+#backdrop { z-index: 0; }
+#alice-layer { z-index: 2; pointer-events: none; }
+#table { z-index: 3; }
+#clock-wrap {
+    position: fixed; left: 50%; top: 50%; z-index: 4;
+    width: var(--clock-size); height: var(--clock-size);
+    transform: translate(-50%, -50%);
+}
+#overlay { z-index: 6; pointer-events: none; }
+
+#alice { position: absolute; width: 120px; height: 180px; transform: translate(-50%, -100%); }
+#alice svg { width: 100%; height: 100%; }
+
+.card { position: absolute; }
+.card .face, .card .label { position: absolute; inset: 0; }
+.card .label { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.card .rank { font-size: calc(var(--card-w) * 0.32); }
+.card .suit, .card .mark { font-size: calc(var(--card-w) * 0.2); font-family: "Segoe UI Symbol", serif; font-variant-emoji: text; }
+.card.gone { visibility: hidden; }
+
+#clock { position: absolute; inset: 0; border-radius: 50%; }
+#dial { position: absolute; inset: 0; }
+.tick { position: absolute; left: 50%; top: 50%; width: 2px; height: 4%; }
+.hour-dot { position: absolute; width: 4.4%; height: 4.4%; transform: translate(-50%, -50%); border-radius: 50%; }
+.hour-dot.arch { width: 17%; height: 22%; border-radius: 50% 50% 8% 8% / 40% 40% 6% 6%; overflow: hidden; z-index: 3; }
+.hour-dot .guest { position: absolute; left: 10%; bottom: 0; width: 85%; transform: translateX(22%) rotate(-10deg); }
+.hour-dot .guest svg { display: block; width: 100%; }
+.face-word { position: absolute; left: 0; right: 0; top: 26%; margin: 0; text-align: center; }
+
+.hand { position: absolute; left: 50%; bottom: 50%; transform-origin: 50% 100%; z-index: 4; }
+#hour-hand { width: 2.6%; height: 24%; margin-left: -1.3%; }
+#minute-hand { width: 1.8%; height: 34%; margin-left: -0.9%; }
+#second-hand { width: 0.8%; height: 39%; margin-left: -0.4%; }
+.pin { position: absolute; left: 50%; top: 50%; width: 6%; height: 6%; transform: translate(-50%, -50%); border-radius: 50%; z-index: 5; }
+.watch-bow { position: absolute; left: 50%; top: calc(var(--clock-size) * -0.2); width: 22%; height: 17%; transform: translateX(-50%); border-radius: 50%; }
+.watch-crown { position: absolute; left: 50%; top: calc(var(--clock-size) * -0.085); width: 10%; height: 7%; transform: translateX(-50%); border-radius: 30% 30% 12% 12%; }
